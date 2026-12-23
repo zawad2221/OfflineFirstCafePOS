@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Offline First Cafe POS"
 include(":app")
+include(":core")
