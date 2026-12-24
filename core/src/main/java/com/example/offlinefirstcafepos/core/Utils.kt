@@ -150,7 +150,7 @@ fun priceOrder(
     val couponOff = validCoupon?.let { minOf(percentOf(subtotal, it.percent), it.cap) } ?: 0L
 
     val discount = when {
-        couponOff > amountOff -> Discount.COUPON // a tie goes to amount off
+        couponOff > amountOff -> Discount.COUPON
         amountOff > 0 -> Discount.AMOUNT_OFF
         else -> Discount.NONE
     }
@@ -168,7 +168,15 @@ fun priceOrder(
     val vat = percentOf(subtotal - off, promo.vatPercent)
     val payable = roundBdtHalfUp(discountedSubtotal + vat)
     return PriceBreakdown(
-        linePrice, p1, p2, subtotal, discount, off, status,
-        matchedCoupon?.code?.takeIf { discount == Discount.COUPON }, vat, payable
+        lines = linePrice,
+        bakeryDiscount = p1,
+        happyHourDiscount = p2,
+        subtotal = subtotal,
+        discount = discount,
+        discountAmount = off,
+        couponStatus = status,
+        couponCode = matchedCoupon?.code?.takeIf { discount == Discount.COUPON },
+        vat = vat,
+        payable = payable
     )
 }
