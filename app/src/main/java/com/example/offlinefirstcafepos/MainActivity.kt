@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.example.offlinefirstcafepos.ui.orders.OrderScreen
+import com.example.offlinefirstcafepos.ui.orders.OrderViewModel
 import com.example.offlinefirstcafepos.ui.pos.PosScreen
 import com.example.offlinefirstcafepos.ui.pos.PosViewModel
 import com.example.offlinefirstcafepos.ui.summary.SummaryScreen
@@ -26,6 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val posViewModel: PosViewModel by viewModels()
     private val summaryViewModel: SummaryViewModel by viewModels()
+    private val orderViewModel: OrderViewModel by viewModels()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,15 +39,18 @@ class MainActivity : ComponentActivity() {
                     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
                     Column(Modifier.safeDrawingPadding()) {
                         PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
-                            listOf("Sale", "Summary").forEachIndexed { i, title ->
+                            listOf("Sale", "Orders", "Summary").forEachIndexed { i, title ->
                                 Tab(
                                     selected = selectedTabIndex == i,
                                     onClick = { selectedTabIndex = i },
                                     text = { Text(title) })
                             }
                         }
-                        if (selectedTabIndex == 0) PosScreen(posViewModel) else SummaryScreen(summaryViewModel)
-                    }
+                        when (selectedTabIndex) {
+                            0 -> PosScreen(posViewModel)
+                            1 -> OrderScreen(orderViewModel)
+                            else -> SummaryScreen(summaryViewModel)
+                        }                    }
                 }
             }
         }

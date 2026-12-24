@@ -11,11 +11,14 @@ import com.example.offlinefirstcafepos.data.db.entities.PayStatus
 import com.example.offlinefirstcafepos.data.db.entities.PaymentEntity
 import com.example.offlinefirstcafepos.data.remote.models.Ack
 import com.example.offlinefirstcafepos.data.remote.models.CatalogResponse
+import com.example.offlinefirstcafepos.data.remote.models.OrderEvent
 import com.example.offlinefirstcafepos.di.PrefKeys
 import com.example.offlinefirstcafepos.di.ServerOrderPrefs
 import com.example.offlinefirstcafepos.di.ServerStatePrefs
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -42,7 +45,10 @@ class FakePosApi @Inject constructor(
     @Volatile
     var forceFailedNext = false
 
-    fun setServerTime(millis: Long) {
+    private val _events = MutableSharedFlow<OrderEvent>(extraBufferCapacity = 2)
+    override val events = _events.asSharedFlow()
+
+    private fun setServerTime(millis: Long) {
         state.edit().putLong(PrefKeys.FakeServer.TIME, millis)
             .putLong(PrefKeys.FakeServer.ELAPSED, SystemClock.elapsedRealtime())
             .putInt(PrefKeys.FakeServer.BOOT, boot()).commit()
@@ -97,6 +103,7 @@ class FakePosApi @Inject constructor(
                 number to false
             }
         }
+        if (!duplicate) _events.tryEmit(OrderEvent(order.clientId, number))
         if (chaos && random.nextInt(100) < 10) throw Http500()
         return Ack(number, now(), duplicate)
     }
@@ -125,7 +132,7 @@ class FakePosApi @Inject constructor(
         .toString()
 
     private suspend fun network() {
-        delay(random.nextLong(300, 2001).milliseconds)
+        delay(random.nextLong(1300, 5001).milliseconds)
         synchronized(this) {
             if (forceFailedNext) {
                 forceFailedNext = false

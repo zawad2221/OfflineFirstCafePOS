@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-enum class OrderState { AWAITING_PAYMENT, PENDING_SYNC, SYNCING, SYNCED, FAILED }
+enum class OrderState { AWAITING_PAYMENT, PENDING_SYNC, SYNCING, SYNCED, SYNC_FAILED }
 
 @Entity(tableName = "orders", indices = [Index("clientId", unique = true), Index("receiptNo", unique = true)])
 data class OrderEntity(

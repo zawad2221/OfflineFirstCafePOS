@@ -13,6 +13,7 @@ import com.example.offlinefirstcafepos.data.db.entities.PayType
 import com.example.offlinefirstcafepos.data.db.entities.PaymentEntity
 import com.example.offlinefirstcafepos.data.db.entities.ReceiptCounter
 import com.example.offlinefirstcafepos.data.models.CardAttempt
+import com.example.offlinefirstcafepos.data.remote.api.PosApi
 import com.example.offlinefirstcafepos.time.ServerClock
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -25,12 +26,18 @@ import javax.inject.Singleton
 class OrderRepository @Inject constructor(
     private val dao: PosDao,
     private val clock: ServerClock,
-    private val db: PosDatabase
+    private val db: PosDatabase,
+    private val api: PosApi
 ) {
+
+    val events = api.events
 
     suspend fun openAwaitingPaymentOrderId() = dao.openAwaitingPaymentOrderId()
     fun observeOrder(orderId: Long) = dao.observeOrder(orderId)
+    fun observeOrders() = dao.observeOrders()
     fun observePayments(paymentId: Long) = dao.observePayments(paymentId)
+
+    suspend fun retry(id: Long) = dao.retry(id)
 
     suspend fun startCard(orderId: Long, amount: Long): CardAttempt = db.withTransaction {
         open(orderId)?.let { return@withTransaction CardAttempt(it, false) }

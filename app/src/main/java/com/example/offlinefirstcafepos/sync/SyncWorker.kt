@@ -65,7 +65,7 @@ class SyncWorker @AssistedInject constructor(
                 dao.update(
                     order.copy(
                         attempts = attempts,
-                        state = if (failed) OrderState.FAILED else OrderState.PENDING_SYNC
+                        state = if (failed) OrderState.SYNC_FAILED else OrderState.PENDING_SYNC
                     )
                 )
                 if (!failed) return Result.retry()

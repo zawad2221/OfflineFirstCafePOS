@@ -51,4 +51,7 @@ interface PosDao {
 
     @Query("SELECT * FROM orders WHERE state IN ('PENDING_SYNC','SYNCING') ORDER BY id LIMIT 1")
     suspend fun nextUnsynced(): OrderEntity?
+
+    @Query("UPDATE orders SET state = 'PENDING_SYNC', attempts = 0 WHERE id = :id AND state = 'FAILED'")
+    suspend fun retry(id: Long)
 }
