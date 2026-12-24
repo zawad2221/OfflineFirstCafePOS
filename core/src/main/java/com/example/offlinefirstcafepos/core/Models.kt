@@ -2,7 +2,9 @@ package com.example.offlinefirstcafepos.core
 
 import java.time.LocalTime
 import java.time.Instant
+import java.time.ZoneId
 
+val DHAKA: ZoneId = ZoneId.of("Asia/Dhaka")
 enum class Category { BEVERAGE, FOOD, BAKERY }
 enum class RuleType { REQUIRES, EXCLUDES }
 
@@ -35,6 +37,9 @@ data class Coupon(val code: String, val percent: Int, val cap: Long, val expires
 data class Selection(
     val productId: String,
     val sizeId: String? = null,
+    /**
+     * hold option id and quantity
+     */
     val modifierOptions: Map<String, Int> = emptyMap(),
 )
 
@@ -57,3 +62,28 @@ data class Product(
 )
 
 data class Violation(val id: String, val message: String)
+
+enum class Discount { NONE, AMOUNT_OFF, COUPON }
+enum class CouponStatus { NOT_ENTERED, APPLIED, NOT_BEST, EXPIRED, UNKNOWN }
+
+data class PricedLine(
+    val line: OrderLine,
+    val name: String,
+    val unitPrice: Long,
+    val total: Long,
+    val category: Category,
+    val quantity: Int,
+)
+
+data class PriceBreakdown(
+    val lines: List<PricedLine>,
+    val bakeryDiscount: Long,
+    val happyHourDiscount: Long,
+    val subtotal: Long,
+    val discount: Discount,
+    val discountAmount: Long,
+    val couponStatus: CouponStatus,
+    val couponCode: String?,
+    val vat: Long,
+    val payable: Long,
+)
