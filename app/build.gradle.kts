@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":core"))
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+    implementation(libs.gson)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
