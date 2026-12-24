@@ -26,6 +26,7 @@ object PrefKeys {
     object CatalogCache {
         const val FILE = "catalog_cache_prefs"
         const val JSON = "catalog_json"
+        const val VERSION = "catalog_version"
     }
     object FakeServer {
         const val ORDERS_FILE = "fake_server_orders_prefs"

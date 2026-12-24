@@ -36,10 +36,12 @@ interface PosDao {
     fun observePayments(id: Long): Flow<List<PaymentEntity>>
 
     @Query("SELECT id FROM orders WHERE state = 'AWAITING_PAYMENT' AND EXISTS (SELECT 1 FROM payments WHERE orderId = orders.id AND status != 'DECLINED') ORDER BY id DESC LIMIT 1")
-    suspend fun openOrderId(): Long?
+    suspend fun openAwaitingPaymentOrderId(): Long?
 
     @Query("SELECT * FROM orders WHERE id = :id")
     suspend fun order(id: Long): OrderEntity
+    @Query("SELECT * FROM lines WHERE orderId = :id")
+    suspend fun lines(id: Long): List<LineEntity>
     @Query("SELECT * FROM payments WHERE orderId = :id")
     suspend fun payments(id: Long): List<PaymentEntity>
     @Query("SELECT * FROM payments WHERE ref = :ref")
@@ -47,4 +49,6 @@ interface PosDao {
     @Query("SELECT last FROM receipt_counter WHERE day = :day")
     suspend fun lastReceipt(day: String): Int?
 
+    @Query("SELECT * FROM orders WHERE state IN ('PENDING_SYNC','SYNCING') ORDER BY id LIMIT 1")
+    suspend fun nextUnsynced(): OrderEntity?
 }

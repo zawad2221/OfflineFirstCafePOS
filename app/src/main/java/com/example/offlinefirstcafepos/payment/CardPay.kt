@@ -3,6 +3,7 @@ package com.example.offlinefirstcafepos.payment
 import com.example.offlinefirstcafepos.data.db.entities.PayStatus
 import com.example.offlinefirstcafepos.data.repo.OrderRepository
 import com.example.offlinefirstcafepos.di.ApplicationScope
+import com.example.offlinefirstcafepos.sync.SyncScheduler
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -18,7 +19,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class CardPay @Inject constructor(
     private val terminal: CardTerminal,
     private val orderRepository: OrderRepository,
-    @ApplicationScope val applicationScope: CoroutineScope
+    @ApplicationScope val applicationScope: CoroutineScope,
+    private val sync: SyncScheduler,
 ) {
     private val lock = Mutex()
 
@@ -42,7 +44,7 @@ class CardPay @Inject constructor(
 
     private suspend fun record(ref: String, status: PayStatus) {
         if (orderRepository.resolve(ref, status)) {
-            //todo: sync data
+            sync.schedule()
         }
     }
 }

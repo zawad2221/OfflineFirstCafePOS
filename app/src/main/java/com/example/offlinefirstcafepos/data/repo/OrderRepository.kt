@@ -28,7 +28,7 @@ class OrderRepository @Inject constructor(
     private val db: PosDatabase
 ) {
 
-    suspend fun openOrderId() = dao.openOrderId()
+    suspend fun openAwaitingPaymentOrderId() = dao.openAwaitingPaymentOrderId()
     fun observeOrder(orderId: Long) = dao.observeOrder(orderId)
     fun observePayments(paymentId: Long) = dao.observePayments(paymentId)
 

@@ -16,6 +16,7 @@ import com.example.offlinefirstcafepos.data.db.entities.PayStatus
 import com.example.offlinefirstcafepos.data.repo.CatalogRepository
 import com.example.offlinefirstcafepos.data.repo.OrderRepository
 import com.example.offlinefirstcafepos.payment.CardPay
+import com.example.offlinefirstcafepos.sync.SyncScheduler
 import com.example.offlinefirstcafepos.time.ServerClock
 import com.example.offlinefirstcafepos.utils.money
 import com.example.offlinefirstcafepos.utils.poisha
@@ -23,9 +24,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.any
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -38,7 +37,8 @@ class PosViewModel @Inject constructor(
     private val catalogRepository: CatalogRepository,
     private val orderRepository: OrderRepository,
     private val clock: ServerClock,
-    private val card: CardPay
+    private val card: CardPay,
+    private val sync: SyncScheduler
 ) : ViewModel() {
     val catalog = catalogRepository.catalog
     var picking by mutableStateOf<Selection?>(null)
@@ -52,8 +52,7 @@ class PosViewModel @Inject constructor(
     private val orderId = MutableStateFlow<Long?>(null)
 
     init {
-        // Restores an order with money taken or in doubt, even after process death.
-        viewModelScope.launch { orderId.value = orderRepository.openOrderId() }
+        viewModelScope.launch { orderId.value = orderRepository.openAwaitingPaymentOrderId() }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -119,7 +118,7 @@ class PosViewModel @Inject constructor(
         val amount = tendered.poisha()
         val id = ensureOrder(shown) ?: return@doWork
         message = "Change ${orderRepository.payCash(id, amount).money()}"
-        //todo: sync daata
+        sync.schedule()
     }
 
     private suspend fun ensureOrder(shown: Long): Long? {
