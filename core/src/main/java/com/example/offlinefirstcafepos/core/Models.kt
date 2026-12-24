@@ -87,3 +87,4 @@ data class PriceBreakdown(
     val vat: Long,
     val payable: Long,
 )
+data class Payment(val due: Long, val paid: Long, val unresolved: Boolean, val receiptNo: String?)

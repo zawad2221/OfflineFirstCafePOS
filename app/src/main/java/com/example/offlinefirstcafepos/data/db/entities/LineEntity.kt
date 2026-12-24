@@ -8,5 +8,5 @@ import androidx.room.PrimaryKey
 data class LineEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val orderId: Long, val productId: String, val name: String, val detail: String,
-    val quantity: Int, val unitPrice: Long, val netTotal: Long,
+    val quantity: Int, val unitPrice: Long
 )

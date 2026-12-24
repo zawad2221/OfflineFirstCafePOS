@@ -10,7 +10,7 @@ enum class PayStatus { PENDING, UNKNOWN, APPROVED, DECLINED }
 data class PaymentEntity(
     @PrimaryKey val ref: String,
     val orderId: Long, val type: PayType, val amount: Long,
-    val status: PayStatus, val tendered: Long? = null,
+    val status: PayStatus, val tendered: Long? = null, val change: Long? = null
 )
 
 @Entity(tableName = "receipt_counter")

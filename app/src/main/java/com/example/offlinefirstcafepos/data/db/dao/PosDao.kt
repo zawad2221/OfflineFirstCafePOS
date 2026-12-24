@@ -1,8 +1,50 @@
 package com.example.offlinefirstcafepos.data.db.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.example.offlinefirstcafepos.data.db.entities.LineEntity
+import com.example.offlinefirstcafepos.data.db.entities.OrderEntity
+import com.example.offlinefirstcafepos.data.db.entities.PaymentEntity
+import com.example.offlinefirstcafepos.data.db.entities.ReceiptCounter
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PosDao {
+    @Insert
+    suspend fun insert(order: OrderEntity): Long
+    @Insert
+    suspend fun insert(lines: List<LineEntity>)
+    @Insert
+    suspend fun insert(payment: PaymentEntity)
+    @Update
+    suspend fun update(order: OrderEntity)
+    @Update
+    suspend fun update(payment: PaymentEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(counter: ReceiptCounter)
+
+    @Query("SELECT * FROM orders ORDER BY id DESC")
+    fun observeOrders(): Flow<List<OrderEntity>>
+
+    @Query("SELECT * FROM orders WHERE id = :id")
+    fun observeOrder(id: Long): Flow<OrderEntity>
+
+    @Query("SELECT * FROM payments WHERE orderId = :id")
+    fun observePayments(id: Long): Flow<List<PaymentEntity>>
+
+    @Query("SELECT id FROM orders WHERE state = 'AWAITING_PAYMENT' AND EXISTS (SELECT 1 FROM payments WHERE orderId = orders.id AND status != 'DECLINED') ORDER BY id DESC LIMIT 1")
+    suspend fun openOrderId(): Long?
+
+    @Query("SELECT * FROM orders WHERE id = :id")
+    suspend fun order(id: Long): OrderEntity
+    @Query("SELECT * FROM payments WHERE orderId = :id")
+    suspend fun payments(id: Long): List<PaymentEntity>
+    @Query("SELECT * FROM payments WHERE ref = :ref")
+    suspend fun payment(ref: String): PaymentEntity
+    @Query("SELECT last FROM receipt_counter WHERE day = :day")
+    suspend fun lastReceipt(day: String): Int?
 
 }
