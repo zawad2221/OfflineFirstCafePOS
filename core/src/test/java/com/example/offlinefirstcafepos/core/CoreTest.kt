@@ -64,7 +64,7 @@ class CoreTest {
 
     @Test
     fun `validate returns violation when required size is missing`() {
-        assertEquals(listOf(null), ids(null))
+        assertEquals(listOf("size"), ids(null))
     }
 
     @Test
