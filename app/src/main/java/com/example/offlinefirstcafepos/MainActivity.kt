@@ -3,45 +3,50 @@ package com.example.offlinefirstcafepos
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.offlinefirstcafepos.ui.PosScreen
-import com.example.offlinefirstcafepos.ui.PosViewModel
-import com.example.offlinefirstcafepos.ui.theme.OfflineFirstCafePOSTheme
+import com.example.offlinefirstcafepos.ui.pos.PosScreen
+import com.example.offlinefirstcafepos.ui.pos.PosViewModel
+import com.example.offlinefirstcafepos.ui.summary.SummaryScreen
+import com.example.offlinefirstcafepos.ui.summary.SummaryViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    private val vm: PosViewModel by viewModels()
+    private val posViewModel: PosViewModel by viewModels()
+    private val summaryViewModel: SummaryViewModel by viewModels()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Surface { PosScreen(vm, Modifier.safeDrawingPadding()) } } }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    OfflineFirstCafePOSTheme {
-        Greeting("Android")
+        setContent {
+            MaterialTheme {
+                Surface {
+                    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+                    Column(Modifier.safeDrawingPadding()) {
+                        PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+                            listOf("Sale", "Summary").forEachIndexed { i, title ->
+                                Tab(
+                                    selected = selectedTabIndex == i,
+                                    onClick = { selectedTabIndex = i },
+                                    text = { Text(title) })
+                            }
+                        }
+                        if (selectedTabIndex == 0) PosScreen(posViewModel) else SummaryScreen(summaryViewModel)
+                    }
+                }
+            }
+        }
     }
 }

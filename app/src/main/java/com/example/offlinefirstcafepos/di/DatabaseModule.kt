@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room.databaseBuilder
 import com.example.offlinefirstcafepos.data.db.PosDatabase
 import com.example.offlinefirstcafepos.data.db.dao.PosDao
+import com.example.offlinefirstcafepos.data.db.dao.SummaryDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,4 +23,8 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun providePosDao(db: PosDatabase): PosDao = db.dao()
+
+    @Provides
+    @Singleton
+    fun provideSummaryDao(db: PosDatabase): SummaryDao = db.summaryDao()
 }

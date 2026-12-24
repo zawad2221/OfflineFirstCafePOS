@@ -1,4 +1,4 @@
-package com.example.offlinefirstcafepos.ui
+package com.example.offlinefirstcafepos.ui.pos
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow

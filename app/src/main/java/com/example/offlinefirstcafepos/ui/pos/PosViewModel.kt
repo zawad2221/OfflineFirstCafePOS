@@ -1,4 +1,4 @@
-package com.example.offlinefirstcafepos.ui
+package com.example.offlinefirstcafepos.ui.pos
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
