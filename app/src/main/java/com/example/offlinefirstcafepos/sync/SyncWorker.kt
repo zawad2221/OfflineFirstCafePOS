@@ -15,6 +15,7 @@ import com.example.offlinefirstcafepos.data.db.PosDatabase
 import com.example.offlinefirstcafepos.data.db.entities.OrderState
 import com.example.offlinefirstcafepos.data.remote.api.PosApi
 import com.example.offlinefirstcafepos.time.ServerClock
+import com.example.offlinefirstcafepos.utils.NetworkMonitor
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -46,8 +47,12 @@ class SyncWorker @AssistedInject constructor(
     private val db: PosDatabase,
     private val api: PosApi,
     private val clock: ServerClock,
+    private val networkMonitor: NetworkMonitor
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        if (!networkMonitor.isCurrentlyOnline()) {
+            return Result.retry()
+        }
         val dao = db.dao()
         while (true) {
             val order = dao.nextUnsynced() ?: return Result.success()

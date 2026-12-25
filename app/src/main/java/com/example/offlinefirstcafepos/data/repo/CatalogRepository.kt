@@ -6,6 +6,7 @@ import com.example.offlinefirstcafepos.data.remote.api.PosApi
 import com.example.offlinefirstcafepos.di.CatalogPrefs
 import com.example.offlinefirstcafepos.di.PrefKeys
 import com.example.offlinefirstcafepos.time.ServerClock
+import com.example.offlinefirstcafepos.utils.NetworkMonitor
 import com.google.gson.Gson
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,7 @@ class CatalogRepository @Inject constructor(
     private val api: PosApi,
     private val clock: ServerClock,
     private val gson: Gson,
+    private val networkMonitor: NetworkMonitor
 ) {
     private val _catalog = MutableStateFlow(
         prefs.getString(PrefKeys.CatalogCache.JSON, null)?.let { gson.fromJson(it, Catalog::class.java) }
@@ -30,6 +32,11 @@ class CatalogRepository @Inject constructor(
     suspend fun refresh() {
         var wait = 1_000L
         while (true) {
+            if (!networkMonitor.isCurrentlyOnline()) {
+                delay(wait.milliseconds)
+                wait = minOf(wait * 2, 60_000L)
+                continue
+            }
             try {
                 val response = api.getCatalog()
                 clock.sync(response.serverTime)
